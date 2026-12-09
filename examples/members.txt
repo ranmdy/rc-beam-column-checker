@@ -1,0 +1,52 @@
+# Units: mm, kN, kNm, MPa. Keys above the first [section] apply to every member.
+annex = uk
+fck = 30
+fyk = 500
+
+[beam B1]
+# 6 m simply supported floor beam
+b = 300
+h = 500
+d = 450
+tension = 4H20
+links = 2H8@200
+MEd = 200
+VEd = 150
+span = 6000
+support = simple
+
+[beam B2]
+# shallow transfer beam, needs compression steel
+b = 250
+h = 500
+d = 440
+d2 = 50
+tension = 4H25
+compression = 2H16
+links = 2H10@200
+MEd = 300
+VEd = 220
+span = 5000
+support = end
+
+[column C1]
+# ground floor internal column, braced frame
+b = 300
+h = 300
+d2 = 50
+steel = 4H16
+l0 = 3000
+NEd = 1200
+M01 = -20
+M02 = 40
+
+[column C2]
+# same section but 6 m effective length, should fail
+b = 300
+h = 300
+d2 = 50
+steel = 4H16
+l0 = 6000
+NEd = 1200
+M01 = -20
+M02 = 40
