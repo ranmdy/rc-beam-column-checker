@@ -59,12 +59,25 @@ class ColumnCheckTest {
     @Test
     void jrcColumnCarriesTheReportedMoment() {
         // JRC designs for Mtot = 214.82 kNm and provides 8H20. I only check that 8H20 (as two faces)
-        // carries it. My own strain-compatibility check (Python, 400 strips) gives MRd = 303.5 kNm,
-        // well above the chart reading in the report; that mismatch is logged in notes/errors.md.
+        // carries it. My own strain-compatibility check (Python, 400 strips) gives MRd = 303.5 kNm.
+        // The report's chart reading (omega 0.20 for mu 0.086) is too conservative, see the next test.
         var col = jrcColumn(2513);
         double mrd = col.momentCapacity(4384e3);
         assertTrue(mrd > 214.82e6);
         assertEquals(303.5e6, mrd, 303.5e6 * 0.005);
+    }
+
+    @Test
+    void handPointWithNeutralAxisAtBottomFace() {
+        // hand, closed form: JRC column with the report's own omega = 0.20 (As = 2299) and x = h.
+        // Concrete 17/21 * b h fcd = 4047.6 kN at 99/238 h from the top, top bars yield, bottom bars
+        // at 0.000322 strain. N = 4591.6 kN (nu 0.918), M = 253.6 kNm (mu 0.101).
+        // This is a point on the omega = 0.20 curve of any EC2 chart, already above mu = 0.086 at a
+        // higher axial load than the column's nu = 0.877, so the report's chart reading can't be right.
+        double[] nm = jrcColumn(2299).forcesAt(500);
+        assertEquals(4591.6e3, nm[0], 4591.6e3 * 0.003);
+        assertEquals(253.6e6, nm[1], 253.6e6 * 0.003);
+        assertTrue(nm[1] / (500.0 * 500 * 500 * 20) > 0.086);
     }
 
     @Test

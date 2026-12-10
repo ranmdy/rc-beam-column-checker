@@ -131,7 +131,7 @@ C2 is the same column as C1 with double the effective length. It fails on purpos
 
 ## Tests and where the numbers come from
 
-`mvn test` runs 31 JUnit 5 tests. The published numbers come from one source I could open and check line by line:
+`mvn test` runs 32 JUnit 5 tests. The published numbers come from one source I could open and check line by line:
 
 > F. Biasioli, M. Poljanšek, B. Nikolova, S. Dimova, A. Pinto (eds), *Eurocode 2: Background & Applications. Design of Concrete Buildings. Worked examples*, JRC report EUR 26566 EN, European Commission, 2014, doi:10.2788/35386. Chapter 3 (Walraven and Gmainer).
 
@@ -142,7 +142,7 @@ The tests use these parts of it:
 - **3.3.1.3 and 3.3.1.5**, span/depth limits.
 - **3.2.2.4**, column B2: n, lambda_lim, Kr, K_phi, As,min and As,max.
 
-That example also has a few printing slips, and its interaction-chart reading doesn't agree with my strain-compatibility result. Both are written up in `notes/errors.md`, and the tests only assert what I could reproduce.
+That example also has a few printing slips, and the tests only assert what I could reproduce. The column was the interesting one. The report reads omega = 0.20 off an interaction chart, but my strain-compatibility model said that steel carries about a third more moment than the chart reading implies. To settle it I worked out one point on the omega = 0.20 curve by hand, with the neutral axis exactly at the bottom face. That point already sits above the report's reading, and at a higher axial load. So the chart reading is too conservative, not my model. Read consistently, the chart would ask for omega of about 0.12. The full working is in `notes/errors.md`, and there's a test that checks the Java section model against that hand point.
 
 The other tests are hand checks (doubly reinforced sections, the lever arm cap, short and slender columns, squash load, pure bending, steel limits). The arithmetic for each is in `notes/hand-checks.md`. The column capacities need an iterative neutral-axis search, and I checked those with a separate Python script rather than with the Java code.
 

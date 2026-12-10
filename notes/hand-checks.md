@@ -61,3 +61,9 @@ MEd = max(58, 34.0 + 48.2, -2 + 24.1, 24) = 82.2 kNm. Utilisation 82.2 / 64.3 = 
 
 **JRC column B2 with 8H20.** 500 x 500, fcd = 20, fyd = 435, d1 = 46, As = 2513 mm2 as two faces, NEd = 4384 kN.
 Python: MRd = 303.5 kNm. See notes/errors.md for why this is well above what the report's chart reading implies.
+
+**Closed-form point, neutral axis at the bottom face.** Same column with the report's omega = 0.20 (As = 2299 mm2), x = h = 500.
+Concrete: alpha_R = 17/21, k_a = 99/238. Fc = 0.8095 x 500 x 500 x 20 = 4047.6 kN, centroid 0.416 x 500 = 208 mm from the top, M = 4047.6 x 0.042 = 170.1 kNm.
+Top bars: strain 0.0035 x 454/500 = 0.00318, yields. Net 434.8 - 20 = 414.8 MPa. F = 1149.5 x 414.8 = 476.8 kN, M = 476.8 x 0.204 = 97.3 kNm.
+Bottom bars: strain 0.0035 x 46/500 = 0.000322. Steel 64.4 MPa, concrete there 20 x (1 - 0.839^2) = 5.9 MPa, net 58.5 MPa. F = 67.2 kN, M = -13.7 kNm.
+N = 4591.6 kN (nu 0.918), M = 253.6 kNm (mu 0.101).
