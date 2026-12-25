@@ -5,7 +5,8 @@ package rc;
  * the UK National Annex and the EN 1992-1-1 recommended values.
  */
 public record Materials(double fck, double fyk, double alphaCC, double gammaC, double gammaS,
-                        double leverArmCap, double spanDepthFactorCap, String annex) {
+                        double leverArmCap, double spanDepthFactorCap, double spanDepthMaxPerK,
+                        String annex) {
 
     public static final double ES = 200_000;      // MPa, 3.2.7(4)
     public static final double EPS_CU3 = 0.0035;  // Table 3.1, fck <= 50
@@ -22,14 +23,16 @@ public record Materials(double fck, double fyk, double alphaCC, double gammaC, d
         }
     }
 
-    // UK NA: alpha_cc = 0.85 for flexure and axial load. The 0.95d lever arm cap and the
-    // 1.5 limit on As,prov/As,req for deflection are UK practice (Concrete Centre How to guides).
+    // UK NA: alpha_cc = 0.85 for flexure and axial load. The 0.95d lever arm cap, the 1.5 limit on
+    // 310/sigma_s and the 40K ceiling on span/depth are UK practice as I read it from the Concrete
+    // Centre deflection page and Table NA.5. I have not seen the NA text itself.
     public static Materials ukAnnex(double fck, double fyk) {
-        return new Materials(fck, fyk, 0.85, 1.5, 1.15, 0.95, 1.5, "UK NA");
+        return new Materials(fck, fyk, 0.85, 1.5, 1.15, 0.95, 1.5, 40.0, "UK NA");
     }
 
     public static Materials recommended(double fck, double fyk) {
-        return new Materials(fck, fyk, 1.0, 1.5, 1.15, 1.0, Double.POSITIVE_INFINITY, "EN recommended");
+        return new Materials(fck, fyk, 1.0, 1.5, 1.15, 1.0, Double.POSITIVE_INFINITY,
+                Double.POSITIVE_INFINITY, "EN recommended");
     }
 
     public static Materials forAnnex(String annex, double fck, double fyk) {

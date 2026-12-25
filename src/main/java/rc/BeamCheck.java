@@ -6,7 +6,7 @@ import java.util.List;
 // Rectangular beam to EN 1992-1-1. Units: N, mm, MPa inside this class.
 public class BeamCheck {
 
-    // x/d <= 0.45 without a rotation check (5.6.3(2)), with lambda = 0.8:
+    // x/d <= 0.45 for fck <= 50 (EC2 ductility limit; I haven't pinned down the exact sub-clause), lambda = 0.8:
     // K' = 0.8 * 0.45 * (1 - 0.4 * 0.45) in terms of fcd
     static final double K_BAL = 0.8 * 0.45 * (1 - 0.4 * 0.45);
 
@@ -165,6 +165,7 @@ public class BeamCheck {
             if (span > 7000) {
                 limit *= 7000 / span;
             }
+            limit = Math.min(limit, mat.spanDepthMaxPerK() * spanFactorK);
             double actual = span / d;
             checks.add(new Check("span/depth", actual / limit,
                     String.format("L/d %.1f, allowed %.1f", actual, limit)));

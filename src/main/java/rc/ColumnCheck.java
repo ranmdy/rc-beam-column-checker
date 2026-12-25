@@ -63,14 +63,14 @@ public class ColumnCheck {
         return 20 * a * b * c / Math.sqrt(n);
     }
 
-    // 5.8.8.3(3)
+    // 5.8.8.3
     static double kr(double n, double omega) {
         double nu = 1 + omega;
         double nBal = 0.4;
         return Math.min(1.0, (nu - n) / (nu - nBal));
     }
 
-    // 5.8.8.3(4)
+    // 5.8.8.3
     static double kPhi(double fck, double lambda, double creep) {
         double beta = 0.35 + fck / 200 - lambda / 150;
         return Math.max(1.0, 1 + beta * creep);
@@ -78,7 +78,7 @@ public class ColumnCheck {
 
     // Nominal curvature method, 5.8.8. Returns the second order moment M2 in N mm.
     double secondOrderMoment() {
-        double d = h - d2;   // 5.8.8.3(2) with all steel in two faces
+        double d = h - d2;   // 5.8.8.3 with all steel in two faces
         double curvature = kr(relativeAxialForce(), mechanicalRatio())
                 * kPhi(mat.fck(), slenderness(), creep)
                 * mat.yieldStrain() / (0.45 * d);
@@ -97,7 +97,7 @@ public class ColumnCheck {
             return Math.max(top, minimum);
         }
         double m2 = secondOrderMoment();
-        double m0e = Math.max(0.6 * top + 0.4 * bottom, 0.4 * top);   // 5.32
+        double m0e = Math.max(0.6 * top + 0.4 * bottom, 0.4 * top);   // 5.8.8.2
         return Math.max(Math.max(top, m0e + m2), Math.max(bottom + 0.5 * m2, minimum));
     }
 

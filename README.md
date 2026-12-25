@@ -8,19 +8,19 @@ It's a checker, not a design tool. You give it the section, the bars you've chos
 
 Eurocode 2 (EN 1992-1-1:2004). I first considered ACI 318, but my reference books (Mosley, Bungey and Hulse, and the Concrete Centre guides) are all EC2, so I went with EC2 and the **UK National Annex** as the default. That means alpha_cc = 0.85, gamma_c = 1.5, gamma_s = 1.15. You can set `annex = recommended` in the input to use the EN recommended values instead (alpha_cc = 1.0), which is what the JRC worked examples use.
 
-Two UK-practice limits that aren't in EN 1992-1-1 itself are only switched on with `annex = uk`. One is the 0.95d cap on the lever arm. The other is a 1.5 cap on the As,prov/As,req bonus in the deflection check. I took both from the Concrete Centre *How to* guides and haven't checked them against the National Annex text itself.
+Three UK-practice limits that aren't in EN 1992-1-1 itself are only switched on with `annex = uk`: the 0.95d cap on the lever arm, a 1.5 cap on the 310/sigma_s (As,prov/As,req) factor in the deflection check, and a ceiling of 40K on the span/depth ratio. I took them from the Concrete Centre guides and the Concrete Centre deflection page (the 40K one is Table NA.5 as quoted on web pages). I haven't checked any of them against the National Annex text itself.
 
 Concrete is limited to C50/60 and below. Above that the stress block factors and strain limits change (3.1.7(3), Table 3.1), and I haven't coded that.
 
 ## What it checks
 
-Beams (rectangular, or a flanged beam with the neutral axis in the flange if you enter the flange width as b):
+Beams (rectangular only). I did test the bending formulas on a flange-width rectangle for the JRC T-beam at mid-span, but don't do that in the input file: shear, links and minimum steel would then use the flange width as the web width, which is unconservative for a T-beam.
 
-- Bending with the rectangular stress block (3.1.7(3)). The neutral axis is limited to x/d ≤ 0.45 (5.6.3(2)), which gives K' = 0.295 in terms of fcd (0.167 in the fck form). Above K' it designs compression steel and reports As,req and As2,req against what you've provided.
+- Bending with the rectangular stress block (3.1.7(3)). The neutral axis is limited to x/d ≤ 0.45, the EC2 ductility limit for C50/60 and below (I haven't pinned down the exact sub-clause, so I'm not quoting one), which gives K' = 0.295 in terms of fcd (0.167 in the fck form). Above K' it designs compression steel and reports As,req and As2,req against what you've provided.
 - Shear with vertical links using the variable strut method (6.2.3). It picks the flattest strut it can, cot theta up to 2.5, while keeping VRd,max ≥ VEd. VRd,c comes from 6.2.2, used when VEd is small enough that no design links are needed. Strut crushing uses alpha_cc = 1.0 even under the UK NA, because the 0.85 only applies to flexure and axial load.
 - Minimum links (9.5N) and maximum link spacing of 0.75d (9.6N).
 - Minimum and maximum longitudinal steel (9.2.1.1).
-- Span/effective depth deflection check, expressions 7.16a/b. It includes the As,prov/As,req factor from 7.17, and the 7/leff reduction for spans over 7 m. I apply that reduction whenever the span is over 7 m, so it assumes there are partitions that could be damaged.
+- Span/effective depth deflection check, expressions 7.16a/b. It includes the As,prov/As,req factor from 7.17, the 7/leff reduction for spans over 7 m, and the 40K ceiling under the UK annex. I apply that reduction whenever the span is over 7 m, so it assumes there are partitions that could be damaged.
 
 Columns (braced, rectangular, uniaxial bending, steel in two equal faces):
 
@@ -48,7 +48,7 @@ mvn package
 java -jar target/rc-check.jar examples/members.txt
 ```
 
-The exit code is 0 if everything passes, 1 if any member fails and 2 for a bad input file.
+The exit code is 0 if everything passes and 1 if any member fails, including a member with a missing or unreadable key (it prints the reason and carries on with the rest). It's 2 if the file itself can't be read or has a bad line.
 
 ## Input file
 
@@ -131,7 +131,7 @@ C2 is the same column as C1 with double the effective length. It fails on purpos
 
 ## Tests and where the numbers come from
 
-`mvn test` runs 32 JUnit 5 tests. The published numbers come from one source I could open and check line by line:
+`mvn test` runs 33 JUnit 5 tests. The published numbers come from one source I could open and check line by line:
 
 > F. Biasioli, M. Poljanšek, B. Nikolova, S. Dimova, A. Pinto (eds), *Eurocode 2: Background & Applications. Design of Concrete Buildings. Worked examples*, JRC report EUR 26566 EN, European Commission, 2014, doi:10.2788/35386. Chapter 3 (Walraven and Gmainer).
 
@@ -148,6 +148,19 @@ The other tests are hand checks (doubly reinforced sections, the lever arm cap, 
 
 I'd like to add cases from Mosley, Bungey and Hulse and the Concrete Centre *Worked Examples to Eurocode 2*, but I'll only do that with the books open next to me, not from memory.
 
+## Status and next steps
+
+Finished: beam bending (singly and doubly reinforced), shear with vertical links, steel limits, the span/depth check, short and slender braced columns with uniaxial bending, the command-line tool and the input file. All 33 tests pass and the example output above is a real run.
+
+Still open, roughly in the order I'd do them:
+
+- Concrete above C50/60. The checker refuses it rather than guessing, because lambda, eta and the strain limits all change.
+- Biaxial bending and unbraced columns. At the moment a column is one axis, braced.
+- The UK annex limits (0.95d lever arm, 1.5 on 310/sigma_s, 40K on span/depth) are from the Concrete Centre guides and web pages, not from the National Annex itself. I'd like to check them against the NA text. The x/d ≤ 0.45 limit has the same problem: I'm sure of the value but not the sub-clause.
+- Test cases from the textbooks I own. So far the published numbers all come from the JRC report. Mosley, Bungey and Hulse and the Concrete Centre worked examples are still to do, and I'll only add them with the book open.
+- T-beams: separate flange and web widths, so shear, minimum steel and deflection are right for flanged sections.
+- Column steel is two faces only. Bars on the side faces would need a proper bar layout.
+
 ## Layout
 
 ```
@@ -158,3 +171,7 @@ examples/members.txt
 notes/errors.md       dev log of everything that went wrong
 notes/hand-checks.md  arithmetic behind the hand-check tests
 ```
+
+## Licence
+
+MIT, see LICENSE.

@@ -80,6 +80,18 @@ class BeamCheckTest {
     }
 
     @Test
+    void spanDepthCappedAt40KUnderUkAnnex() {
+        // hand: lightly loaded 300 x 500 beam (MEd = 5 kNm, As,req about 27 mm2) has a basic l/d
+        // in the hundreds, so the UK ceiling of 40K = 40 for a simple span governs: 13.3 / 40 = 0.333.
+        // Under the recommended values there is no ceiling and the ratio is tiny.
+        var uk = new BeamCheck("light", 300, 500, 450, 0, 400, 0, 0, 0, 5, 0, 6000, 1.0, UK_C30);
+        assertEquals(6000.0 / 450 / 40, BeamCheckTest.find(uk.run(), "span/depth").utilisation(), 1e-9);
+        var en = new BeamCheck("light", 300, 500, 450, 0, 400, 0, 0, 0, 5, 0, 6000, 1.0,
+                Materials.recommended(30, 500));
+        assertTrue(BeamCheckTest.find(en.run(), "span/depth").utilisation() < 0.1);
+    }
+
+    @Test
     void handSinglyReinforcedUk() {
         // hand: 300 x 450 eff. depth, C30/37, MEd = 200 kNm. Concrete Centre form
         // z = d[0.5 + sqrt(0.25 - K/1.134)] with K = M/(b d^2 fck) = 0.1097 gives z = 401.1, As = 1147

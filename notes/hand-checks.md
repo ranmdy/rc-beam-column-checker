@@ -28,6 +28,8 @@ As2 = 57.11e6 / (346.5 x 340) = 484.8 mm2. As = 1548.4 + 484.8 x 346.5 / 434.8 =
 
 **Span/depth continuity.** At rho = rho0 = sqrt(fck) x 1e-3, 7.16a gives K(11 + 1.5 sqrt(fck)) and 7.16b with rho' = 0 gives the same. For C30, K = 1: 11 + 1.5 x 5.477 = 19.22.
 
+**Span/depth ceiling (UK annex).** 300 x 500, d = 450, MEd = 5 kNm gives As,req about 27 mm2 (K = 0.0048, z capped at 0.95d = 427.5, 5e6 / (434.8 x 427.5)). rho = 0.0002 is far below rho0 = 0.0055, so 7.16a gives a basic l/d in the hundreds. Ceiling 40K = 40 for a simple span. Actual 6000 / 450 = 13.3, so 13.3 / 40 = 0.333.
+
 **Minimum steel.** C30: fctm = 0.30 x 30^(2/3) = 2.896. 0.26 x 2.896 / 500 = 0.00151 > 0.0013.
 As,min = 0.00151 x 300 x 450 = 203.3 mm2.
 
